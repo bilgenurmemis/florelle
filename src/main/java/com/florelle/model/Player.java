@@ -8,6 +8,10 @@ public class Player {
     private int id;
     private String username;
     private int coins;
+    private int xp = 0;
+    private int gardenCapacity = 6;
+    private final FlowerCollection flowerCollection =
+            new FlowerCollection();
 
     private final Map<Integer, Integer> seeds = new HashMap<>();
     private final Map<Integer, Integer> harvestedFlowers = new HashMap<>();
@@ -83,5 +87,35 @@ public class Player {
 
         harvestedFlowers.put(flowerId, amount - 1);
         return true;
+    }
+    public int getXp() {
+        return xp;
+    }
+
+    public int getLevel() {
+        return 1 + xp / 100;
+    }
+
+    public int getXpToNextLevel() {
+        return 100 - (xp % 100);
+    }
+
+    public void addXp(int amount) {
+        xp += amount;
+    }
+
+    public int getGardenCapacity() {
+        return gardenCapacity;
+    }
+
+    public int getGardenUpgradeCost() {
+        return 50 + ((gardenCapacity - 6) / 2) * 25;
+    }
+
+    public void expandGarden() {
+        gardenCapacity += 2;
+    }
+    public FlowerCollection getFlowerCollection() {
+        return flowerCollection;
     }
 }

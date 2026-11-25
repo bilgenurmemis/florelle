@@ -3,6 +3,7 @@ package com.florelle.controller;
 import com.florelle.model.Player;
 import com.florelle.service.PlayerService;
 import org.springframework.web.bind.annotation.*;
+import com.florelle.model.FlowerCollection;
 
 @RestController
 @RequestMapping("/api/player")
@@ -27,5 +28,14 @@ public class PlayerController {
     @PostMapping("/sell/{flowerId}")
     public Player sellFlower(@PathVariable int flowerId) {
         return playerService.sellFlower(flowerId);
+    }
+    @PostMapping("/upgrade-garden")
+    public Player upgradeGarden() {
+        return playerService.upgradeGarden();
+    }
+    @GetMapping("/collection")
+    public FlowerCollection getCollection() {
+        return playerService.getPlayer()
+                .getFlowerCollection();
     }
 }

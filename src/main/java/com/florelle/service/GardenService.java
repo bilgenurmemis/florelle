@@ -34,6 +34,16 @@ public class GardenService {
 
         Flower flower = flowerService.getFlowerById(flowerId);
 
+        int capacity = playerService.getPlayer()
+                .getGardenCapacity();
+
+        if (plants.size() >= capacity) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Garden is full"
+            );
+        }
+
         playerService.useSeed(flowerId);
 
         GardenPlant plant = new GardenPlant(nextId, flower);
