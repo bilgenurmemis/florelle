@@ -3,6 +3,8 @@ package com.florelle.service;
 import com.florelle.model.Flower;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class FlowerService {
@@ -16,5 +18,19 @@ public class FlowerService {
 
     public List<Flower> getAllFlowers() {
         return flowers;
+    }
+    public Flower getFlowerById(int flowerId) {
+
+        for (Flower flower : flowers) {
+
+            if (flower.getId() == flowerId) {
+                return flower;
+            }
+        }
+
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Flower not found"
+        );
     }
 }

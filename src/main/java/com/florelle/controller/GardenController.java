@@ -25,4 +25,12 @@ public class GardenController {
     public GardenPlant plantFlower(@PathVariable int flowerId) {
         return gardenService.plantFlower(flowerId);
     }
+    @PostMapping("/water/{plantId}")
+    public GardenPlant waterPlant(@PathVariable int plantId) {
+        return gardenService.waterPlant(plantId);
+    }
+    @PostMapping("/harvest/{plantId}")
+    public GardenPlant harvestPlant(@PathVariable int plantId) {
+        return gardenService.harvestPlant(plantId);
+    }
 }

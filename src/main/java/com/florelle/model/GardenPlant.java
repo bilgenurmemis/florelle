@@ -1,15 +1,17 @@
 package com.florelle.model;
 
+import java.time.Instant;
+
 public class GardenPlant {
 
     private int id;
     private Flower flower;
-    private boolean watered;
+    private Instant wateredAt;
 
     public GardenPlant(int id, Flower flower) {
         this.id = id;
         this.flower = flower;
-        this.watered = false;
+        this.wateredAt = null;
     }
 
     public int getId() {
@@ -20,11 +22,29 @@ public class GardenPlant {
         return flower;
     }
 
-    public boolean isWatered() {
-        return watered;
+    public Instant getWateredAt() {
+        return wateredAt;
     }
 
-    public void setWatered(boolean watered) {
-        this.watered = watered;
+    public boolean isWatered() {
+        return wateredAt != null;
+    }
+
+    public void water() {
+        if (!isWatered()) {
+            wateredAt = Instant.now();
+        }
+    }
+
+    public boolean isReadyToHarvest() {
+
+        if (!isWatered()) {
+            return false;
+        }
+
+        Instant readyTime =
+                wateredAt.plusSeconds(flower.getGrowthTime());
+
+        return !Instant.now().isBefore(readyTime);
     }
 }
