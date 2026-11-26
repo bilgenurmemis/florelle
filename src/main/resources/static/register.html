@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Florelle Register</title>
+</head>
+<body>
+
+<h1>Florelle</h1>
+<h2>Create an account</h2>
+
+<form id="registerForm">
+
+    <input id="username"
+           placeholder="Username"
+           pattern="[a-z0-9_]{3,30}"
+           autocomplete="username"
+           required>
+
+    <input id="password"
+           type="password"
+           placeholder="Password"
+           minlength="12"
+           autocomplete="new-password"
+           required>
+
+    <button type="submit">Register</button>
+
+</form>
+
+<p id="message"></p>
+
+<a href="/login">Login</a>
+
+<script>
+    document.getElementById("registerForm").onsubmit =
+        async function(event) {
+
+            event.preventDefault();
+
+            const csrfResponse = await fetch("/api/auth/csrf");
+            const csrf = await csrfResponse.json();
+
+            const response = await fetch("/api/auth/register", {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    [csrf.headerName]: csrf.token
+                },
+
+                body: JSON.stringify({
+                    username: document.getElementById("username").value,
+                    password: document.getElementById("password").value
+                })
+            });
+
+            document.getElementById("message").textContent =
+                response.ok
+                    ? "Account created! You can now login."
+                    : "Registration failed.";
+        };
+</script>
+
+</body>
+</html>

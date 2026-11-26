@@ -5,8 +5,15 @@ import java.util.Set;
 
 public class FlowerCollection {
 
-    private final Set<Integer> discoveredFlowerIds =
-            new HashSet<>();
+    private final Set<Integer> discoveredFlowerIds;
+
+    public FlowerCollection() {
+        this(new HashSet<>());
+    }
+
+    public FlowerCollection(Set<Integer> discoveredFlowerIds) {
+        this.discoveredFlowerIds = discoveredFlowerIds;
+    }
 
     public void discoverFlower(int flowerId) {
         discoveredFlowerIds.add(flowerId);

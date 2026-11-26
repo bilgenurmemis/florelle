@@ -1,25 +1,54 @@
 package com.florelle.model;
 
+import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.time.Instant;
 
+@Entity
+@Table(name = "garden_plants")
 public class GardenPlant {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "player_id", nullable = false)
+    private Player player;
+
+    @Column(nullable = false)
+    private int flowerId;
+
+    @Transient
     private Flower flower;
+
     private Instant wateredAt;
 
-    public GardenPlant(int id, Flower flower) {
-        this.id = id;
+    protected GardenPlant() {
+    }
+
+    public GardenPlant(Player player, Flower flower) {
+        this.player = player;
         this.flower = flower;
-        this.wateredAt = null;
+        this.flowerId = flower.getId();
     }
 
     public int getId() {
         return id;
     }
 
+    public int getFlowerId() {
+        return flowerId;
+    }
+
     public Flower getFlower() {
         return flower;
+    }
+
+    public void setFlower(Flower flower) {
+        this.flower = flower;
     }
 
     public Instant getWateredAt() {
@@ -42,9 +71,8 @@ public class GardenPlant {
             return false;
         }
 
-        Instant readyTime =
-                wateredAt.plusSeconds(flower.getGrowthTime());
-
-        return !Instant.now().isBefore(readyTime);
+        return !Instant.now().isBefore(
+                wateredAt.plusSeconds(flower.getGrowthTime())
+        );
     }
 }

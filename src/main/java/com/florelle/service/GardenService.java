@@ -2,99 +2,134 @@ package com.florelle.service;
 
 import com.florelle.model.Flower;
 import com.florelle.model.GardenPlant;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
+import com.florelle.model.Player;
+import com.florelle.repository.GardenPlantRepository;
 
-import java.util.ArrayList;
+import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
 @Service
+@Transactional
 public class GardenService {
-
-    private final List<GardenPlant> plants = new ArrayList<>();
 
     private final FlowerService flowerService;
     private final PlayerService playerService;
+    private final GardenPlantRepository gardenPlantRepository;
 
-    private int nextId = 1;
-
-    public GardenService(FlowerService flowerService,
-                         PlayerService playerService) {
+    public GardenService(
+            FlowerService flowerService,
+            PlayerService playerService,
+            GardenPlantRepository gardenPlantRepository) {
 
         this.flowerService = flowerService;
         this.playerService = playerService;
+        this.gardenPlantRepository = gardenPlantRepository;
     }
 
-    public List<GardenPlant> getGarden() {
-        return plants;
+    public List<GardenPlant> getGarden(String username) {
+
+        Player player = playerService.getPlayer(username);
+
+        List<GardenPlant> garden =
+                gardenPlantRepository.findAllByPlayer_Id(
+                        player.getId()
+                );
+
+        for (GardenPlant plant : garden) {
+            loadFlower(plant);
+        }
+
+        return garden;
     }
 
-    public GardenPlant plantFlower(int flowerId) {
+    public GardenPlant plantFlower(
+            String username, int flowerId) {
 
-        Flower flower = flowerService.getFlowerById(flowerId);
+        Player player = playerService.getPlayer(username);
 
-        int capacity = playerService.getPlayer()
-                .getGardenCapacity();
+        long plantCount =
+                gardenPlantRepository.countByPlayer_Id(
+                        player.getId()
+                );
 
-        if (plants.size() >= capacity) {
+        if (plantCount >= player.getGardenCapacity()) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Garden is full"
             );
         }
 
-        playerService.useSeed(flowerId);
+        Flower flower = flowerService.getFlowerById(flowerId);
 
-        GardenPlant plant = new GardenPlant(nextId, flower);
+        playerService.useSeed(username, flowerId);
 
-        nextId++;
-        plants.add(plant);
+        GardenPlant plant = new GardenPlant(player, flower);
+
+        return gardenPlantRepository.save(plant);
+    }
+
+    public GardenPlant getPlantById(
+            String username, int plantId) {
+
+        Player player = playerService.getPlayer(username);
+
+        GardenPlant plant = gardenPlantRepository
+                .findByIdAndPlayer_Id(
+                        plantId, player.getId()
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Plant not found"
+                ));
+
+        loadFlower(plant);
 
         return plant;
     }
 
-    public GardenPlant getPlantById(int plantId) {
+    public GardenPlant waterPlant(
+            String username, int plantId) {
 
-        for (GardenPlant plant : plants) {
-
-            if (plant.getId() == plantId) {
-                return plant;
-            }
-        }
-
-        throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Plant not found"
-        );
-    }
-
-    public GardenPlant waterPlant(int plantId) {
-
-        GardenPlant plant = getPlantById(plantId);
+        GardenPlant plant = getPlantById(username, plantId);
 
         plant.water();
 
         return plant;
     }
 
-    public GardenPlant harvestPlant(int plantId) {
+    public GardenPlant harvestPlant(
+            String username, int plantId) {
 
-        GardenPlant plant = getPlantById(plantId);
+        GardenPlant plant = getPlantById(username, plantId);
 
         if (!plant.isReadyToHarvest()) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Plant is not ready to harvest"
+                    "Flower is not ready to harvest"
             );
         }
 
         playerService.collectFlower(
-                plant.getFlower().getId()
+                username, plant.getFlowerId()
         );
 
-        plants.remove(plant);
+        gardenPlantRepository.delete(plant);
 
         return plant;
+    }
+
+    private void loadFlower(GardenPlant plant) {
+
+        Flower flower = flowerService.getFlowerById(
+                plant.getFlowerId()
+        );
+
+        plant.setFlower(flower);
     }
 }

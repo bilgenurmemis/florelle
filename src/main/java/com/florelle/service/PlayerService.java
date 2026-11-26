@@ -2,29 +2,95 @@ package com.florelle.service;
 
 import com.florelle.model.Flower;
 import com.florelle.model.Player;
+import com.florelle.repository.PlayerRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.dao.DataIntegrityViolationException;
+
+import java.nio.charset.StandardCharsets;
 
 @Service
+@Transactional
 public class PlayerService {
 
-    private final Player player = new Player(1, "Gardener");
+    private final PlayerRepository playerRepository;
     private final FlowerService flowerService;
+    private final PasswordEncoder passwordEncoder;
 
-    public PlayerService(FlowerService flowerService) {
+    public PlayerService(FlowerService flowerService,
+                         PlayerRepository playerRepository,
+                         PasswordEncoder passwordEncoder) {
+
         this.flowerService = flowerService;
+        this.playerRepository = playerRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public Player getPlayer() {
+    public void register(String username, String password) {
+
+        if (username == null ||
+                !username.matches("[a-z0-9_]{3,30}")) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid username"
+            );
+        }
+
+        if (password == null || password.length() < 12 ||
+                password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid password length"
+            );
+        }
+
+        if (playerRepository.existsByUsername(username)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Username already exists"
+            );
+        }
+
+        String passwordHash = passwordEncoder.encode(password);
+
+        Player player = new Player(username, passwordHash);
+
+        try {
+            playerRepository.saveAndFlush(player);
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Username already exists"
+            );
+        }
+    }
+
+    public Player getPlayer(String username) {
+
+        Player player = playerRepository.findForUpdate(username)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Player not found"
+                ));
+
+        // Load collections before the transaction ends.
+        player.getSeeds();
+        player.getHarvestedFlowers();
+        player.getFlowerCollection().getDiscoveredFlowerIds();
+
         return player;
     }
 
-    public Player buySeed(int flowerId) {
+    public Player buySeed(String username, int flowerId) {
 
+        Player player = getPlayer(username);
         Flower flower = flowerService.getFlowerById(flowerId);
 
-        checkRequiredLevel(flower);
+        checkRequiredLevel(player, flower);
 
         if (!player.spendCoins(flower.getSeedPrice())) {
             throw new ResponseStatusException(
@@ -38,11 +104,12 @@ public class PlayerService {
         return player;
     }
 
-    public void useSeed(int flowerId) {
+    public void useSeed(String username, int flowerId) {
 
+        Player player = getPlayer(username);
         Flower flower = flowerService.getFlowerById(flowerId);
 
-        checkRequiredLevel(flower);
+        checkRequiredLevel(player, flower);
 
         if (!player.removeSeed(flowerId)) {
             throw new ResponseStatusException(
@@ -52,18 +119,21 @@ public class PlayerService {
         }
     }
 
-    public void collectFlower(int flowerId) {
+    public void collectFlower(String username, int flowerId) {
 
+        Player player = getPlayer(username);
         Flower flower = flowerService.getFlowerById(flowerId);
 
         player.addHarvestedFlower(flowerId);
-
         player.addXp(flower.getXpReward());
 
         player.getFlowerCollection()
                 .discoverFlower(flowerId);
     }
-    public Player upgradeGarden() {
+
+    public Player upgradeGarden(String username) {
+
+        Player player = getPlayer(username);
 
         int cost = player.getGardenUpgradeCost();
 
@@ -79,8 +149,9 @@ public class PlayerService {
         return player;
     }
 
-    public Player sellFlower(int flowerId) {
+    public Player sellFlower(String username, int flowerId) {
 
+        Player player = getPlayer(username);
         Flower flower = flowerService.getFlowerById(flowerId);
 
         if (!player.removeHarvestedFlower(flowerId)) {
@@ -94,10 +165,10 @@ public class PlayerService {
 
         return player;
     }
-    private void checkRequiredLevel(Flower flower) {
+
+    private void checkRequiredLevel(Player player, Flower flower) {
 
         if (player.getLevel() < flower.getRequiredLevel()) {
-
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Required level: " + flower.getRequiredLevel()

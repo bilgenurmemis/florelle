@@ -2,9 +2,11 @@ package com.florelle.controller;
 
 import com.florelle.model.GardenPlant;
 import com.florelle.service.GardenService;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/garden")
@@ -17,20 +19,40 @@ public class GardenController {
     }
 
     @GetMapping
-    public List<GardenPlant> getGarden() {
-        return gardenService.getGarden();
+    public List<GardenPlant> getGarden(Principal principal) {
+
+        return gardenService.getGarden(
+                principal.getName()
+        );
     }
 
     @PostMapping("/plant/{flowerId}")
-    public GardenPlant plantFlower(@PathVariable int flowerId) {
-        return gardenService.plantFlower(flowerId);
+    public GardenPlant plantFlower(
+            @PathVariable("flowerId") int flowerId,
+            Principal principal) {
+
+        return gardenService.plantFlower(
+                principal.getName(), flowerId
+        );
     }
+
     @PostMapping("/water/{plantId}")
-    public GardenPlant waterPlant(@PathVariable int plantId) {
-        return gardenService.waterPlant(plantId);
+    public GardenPlant waterPlant(
+            @PathVariable("plantId") int plantId,
+            Principal principal) {
+
+        return gardenService.waterPlant(
+                principal.getName(), plantId
+        );
     }
+
     @PostMapping("/harvest/{plantId}")
-    public GardenPlant harvestPlant(@PathVariable int plantId) {
-        return gardenService.harvestPlant(plantId);
+    public GardenPlant harvestPlant(
+            @PathVariable("plantId") int plantId,
+            Principal principal) {
+
+        return gardenService.harvestPlant(
+                principal.getName(), plantId
+        );
     }
 }

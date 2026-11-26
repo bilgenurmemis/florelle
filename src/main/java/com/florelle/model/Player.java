@@ -1,25 +1,63 @@
 package com.florelle.model;
 
+import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
+@Entity
+@Table(name = "players")
 public class Player {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(nullable = false, unique = true, length = 30)
     private String username;
-    private int coins;
+
+    @JsonIgnore
+    @Column(nullable = false)
+    private String passwordHash;
+
+    private int coins = 100;
     private int xp = 0;
     private int gardenCapacity = 6;
-    private final FlowerCollection flowerCollection =
-            new FlowerCollection();
 
-    private final Map<Integer, Integer> seeds = new HashMap<>();
-    private final Map<Integer, Integer> harvestedFlowers = new HashMap<>();
+    @ElementCollection
+    @CollectionTable(
+            name = "player_discovered_flowers",
+            joinColumns = @JoinColumn(name = "player_id")
+    )
+    @Column(name = "flower_id")
+    private Set<Integer> discoveredFlowerIds = new HashSet<>();
 
-    public Player(int id, String username) {
-        this.id = id;
+    @ElementCollection
+    @CollectionTable(
+            name = "player_seeds",
+            joinColumns = @JoinColumn(name = "player_id")
+    )
+    @MapKeyColumn(name = "flower_id")
+    @Column(name = "amount")
+    private Map<Integer, Integer> seeds = new HashMap<>();
+
+    @ElementCollection
+    @CollectionTable(
+            name = "player_harvested_flowers",
+            joinColumns = @JoinColumn(name = "player_id")
+    )
+    @MapKeyColumn(name = "flower_id")
+    @Column(name = "amount")
+    private Map<Integer, Integer> harvestedFlowers = new HashMap<>();
+
+    protected Player() {
+    }
+
+    public Player(String username, String passwordHash) {
         this.username = username;
-        this.coins = 100;
+        this.passwordHash = passwordHash;
 
         seeds.put(1, 3);
     }
@@ -30,6 +68,11 @@ public class Player {
 
     public String getUsername() {
         return username;
+    }
+
+    @JsonIgnore
+    public String getPasswordHash() {
+        return passwordHash;
     }
 
     public int getCoins() {
@@ -88,6 +131,7 @@ public class Player {
         harvestedFlowers.put(flowerId, amount - 1);
         return true;
     }
+
     public int getXp() {
         return xp;
     }
@@ -115,7 +159,8 @@ public class Player {
     public void expandGarden() {
         gardenCapacity += 2;
     }
+
     public FlowerCollection getFlowerCollection() {
-        return flowerCollection;
+        return new FlowerCollection(discoveredFlowerIds);
     }
 }
