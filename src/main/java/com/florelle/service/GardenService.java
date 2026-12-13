@@ -20,6 +20,8 @@ import java.util.Comparator;
 @Transactional
 public class GardenService {
 
+    private static final int NEIGHBOR_SEED_GIFT = 3;
+
     private final FlowerService flowerService;
     private final PlayerService playerService;
     private final GardenPlantRepository gardenPlantRepository;
@@ -135,6 +137,38 @@ public class GardenService {
         gardenPlantRepository.delete(plant);
 
         return plant;
+    }
+
+    /**
+     * A player with no coins, seeds, plants or flowers to sell could never
+     * play again. In that case a kind neighbor gives them a few cheap seeds.
+     */
+    public Player claimNeighborSeeds(String username) {
+
+        Player player = playerService.getPlayer(username);
+
+        Flower cheapest = flowerService.getAllFlowers().stream()
+                .filter(f -> f.getRequiredLevel() <= player.getLevel())
+                .min(Comparator.comparingInt(Flower::getSeedPrice))
+                .orElseThrow();
+
+        boolean hasSeeds = player.getSeeds().values().stream().anyMatch(n -> n > 0);
+        boolean hasFlowers = player.getHarvestedFlowers().values().stream().anyMatch(n -> n > 0);
+        boolean hasPlants = gardenPlantRepository.countByPlayer_Id(player.getId()) > 0;
+        boolean canBuy = player.getCoins() >= cheapest.getSeedPrice();
+
+        if (hasSeeds || hasFlowers || hasPlants || canBuy) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "You can still keep your garden going on your own"
+            );
+        }
+
+        for (int i = 0; i < NEIGHBOR_SEED_GIFT; i++) {
+            player.addSeed(cheapest.getId());
+        }
+
+        return player;
     }
 
     /** Removes a plant without a harvest. The seed is lost. */

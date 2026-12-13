@@ -1,6 +1,7 @@
 package com.florelle.controller;
 
 import com.florelle.model.GardenPlant;
+import com.florelle.model.Player;
 import com.florelle.service.GardenService;
 
 import org.springframework.http.HttpStatus;
@@ -66,6 +67,14 @@ public class GardenController {
 
         gardenService.digUpPlant(
                 principal.getName(), plantId
+        );
+    }
+
+    @PostMapping("/neighbor-seeds")
+    public Player claimNeighborSeeds(Principal principal) {
+
+        return gardenService.claimNeighborSeeds(
+                principal.getName()
         );
     }
 }

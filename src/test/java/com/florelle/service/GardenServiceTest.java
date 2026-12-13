@@ -77,4 +77,24 @@ class GardenServiceTest {
 
         assertTrue(gardenService.getGarden(USER).isEmpty());
     }
+
+    @Test
+    void neighborHelpsAPlayerWhoIsStuck() {
+        // Plant all three starting seeds, dig them up and spend every coin
+        for (int slot = 1; slot <= 3; slot++) {
+            GardenPlant plant = gardenService.plantFlower(USER, 1, slot);
+            gardenService.digUpPlant(USER, plant.getId());
+        }
+        playerService.getPlayer(USER).spendCoins(100);
+
+        Player player = gardenService.claimNeighborSeeds(USER);
+
+        assertEquals(3, player.getSeeds().get(5)); // Daisy is the cheapest seed
+    }
+
+    @Test
+    void neighborDoesNotHelpWhenThePlayerCanStillPlay() {
+        assertThrows(ResponseStatusException.class,
+                () -> gardenService.claimNeighborSeeds(USER));
+    }
 }
