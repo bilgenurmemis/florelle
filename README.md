@@ -14,6 +14,8 @@ expand your garden and unlock rarer ones.
   (once to sprout, once to grow a bud), so you have to come back to it
 - Seed shop, harvest basket, flower album, levels and XP
 - Garden expansion from 6 up to 12 plots
+- No dead ends: a player with no coins, seeds or flowers can ask a neighbor
+  for a few free seeds
 - All game state is saved in MySQL, and growth is calculated on the server
   from timestamps, so it keeps growing while you are away
 
@@ -102,6 +104,7 @@ All endpoints except register and csrf need a logged-in session.
 | POST   | `/api/garden/water/{plantId}`      | Water a thirsty plant         |
 | POST   | `/api/garden/harvest/{plantId}`    | Harvest a blooming plant      |
 | POST   | `/api/garden/dig/{plantId}`        | Remove a plant                |
+| POST   | `/api/garden/neighbor-seeds`       | Free seeds when you are stuck |
 
 ## Ideas for later
 
