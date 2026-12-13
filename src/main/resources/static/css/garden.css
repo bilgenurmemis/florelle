@@ -141,7 +141,7 @@
     border-radius: 4px;
     box-shadow: 0 4px 0 var(--ink);
     color: var(--ink);
-    font-size: 20px;
+    font-size: 24px;
 }
 
 .plot.locked .sign img {
@@ -166,7 +166,7 @@
     bottom: -16%;
     transform: translateX(-50%);
     padding: 0 8px;
-    font-size: 16px;
+    font-size: 20px;
     background: var(--paper);
     border: 2px solid var(--ink);
     border-radius: 4px;
@@ -335,7 +335,7 @@
 }
 
 .hud-player small {
-    font-size: 15px;
+    font-size: 19px;
 }
 
 .hud-menu {
@@ -391,7 +391,7 @@
     right: -8px;
     min-width: 26px;
     padding: 0 6px;
-    font-size: 16px;
+    font-size: 20px;
     color: var(--paper);
     background: var(--berry);
     border: 2px solid var(--ink);
@@ -443,7 +443,7 @@
     right: 3px;
     bottom: 0;
     font: inherit;
-    font-size: 14px;
+    font-size: 18px;
     opacity: .6;
 }
 
@@ -488,7 +488,7 @@
     right: -6px;
     bottom: -6px;
     min-width: 22px;
-    font-size: 15px;
+    font-size: 19px;
     background: var(--paper);
     border: 2px solid var(--ink);
     border-radius: 4px;
@@ -625,18 +625,18 @@
 
 .card h3 {
     margin: 0;
-    font-size: 21px;
+    font-size: 25px;
     font-weight: normal;
 }
 
 .card small {
-    font-size: 16px;
+    font-size: 20px;
     line-height: 1.15;
     flex: 1;
 }
 
 .card .owned {
-    font-size: 14px;
+    font-size: 18px;
     opacity: .7;
 }
 
@@ -664,7 +664,7 @@
 }
 
 .rarity {
-    font-size: 14px;
+    font-size: 18px;
     padding: 0 8px;
     border: 2px solid var(--ink);
     border-radius: 4px;
@@ -688,10 +688,10 @@
 
 /* Small screens: smaller HUD */
 @media (max-width: 800px) {
-    body { font-size: 17px; }
+    body { font-size: 21px; }
     .tool { width: 54px; height: 54px; }
     .round-btn { width: 46px; height: 46px; }
-    .level-badge { width: 46px; height: 46px; font-size: 22px; }
+    .level-badge { width: 46px; height: 46px; font-size: 26px; }
     .xp-bar { width: 90px; }
 }
 

@@ -1,18 +1,18 @@
 /* base.css
    Colors, font and buttons shared by the title screen and the garden. */
 
-/* Pixelify Sans, SIL Open Font License */
+/* Jersey 10, SIL Open Font License */
 @font-face {
-    font-family: 'Pixelify Sans';
+    font-family: 'Jersey 10';
     font-weight: 400 700;
-    src: url('/fonts/pixelify-sans-latin.woff2') format('woff2');
+    src: url('/fonts/jersey10-latin.woff2') format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
 }
 
 @font-face {
-    font-family: 'Pixelify Sans';
+    font-family: 'Jersey 10';
     font-weight: 400 700;
-    src: url('/fonts/pixelify-sans-latin-ext.woff2') format('woff2');
+    src: url('/fonts/jersey10-latin-ext.woff2') format('woff2');
     unicode-range: U+0100-024F, U+1E00-1EFF;
 }
 
@@ -41,8 +41,8 @@ html, body {
 }
 
 body {
-    font-family: 'Pixelify Sans', monospace;
-    font-size: 18px;
+    font-family: 'Jersey 10', monospace;
+    font-size: 22px;
     color: var(--ink);
     background: #6f9a4c;
     overflow: hidden;

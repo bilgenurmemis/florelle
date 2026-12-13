@@ -48,7 +48,7 @@ src/main/resources
     ├── css/           base.css, title.css, garden.css
     ├── js/            api.js (fetch helper), art.js (flower drawings),
     │                  pixel.js (turns the drawings into pixel art), garden.js (game logic)
-    └── images/        backyard.svg, its pixel version and cursors
+    └── images/        backyard-pixel.png (the background) and cursors
 ```
 
 ## How the art works
@@ -59,7 +59,7 @@ from three columns in the `flowers` table (`shape`, `petal_color`,
 soft edges and adds an outline, which turns it into pixel art. Adding a new
 flower only needs a new row in `data.sql`.
 
-Font: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License).
+Font: [Jersey 10](https://fonts.google.com/specimen/Jersey+10) (SIL Open Font License).
 
 ## Running it locally
 

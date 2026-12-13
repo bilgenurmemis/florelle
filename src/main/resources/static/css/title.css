@@ -74,7 +74,7 @@
 #authForm label {
     display: flex;
     flex-direction: column;
-    font-size: 18px;
+    font-size: 22px;
 }
 
 #authForm input {
@@ -87,13 +87,13 @@
 
 .form-hint {
     margin: 0;
-    font-size: 15px;
+    font-size: 19px;
     opacity: .75;
 }
 
 #submit {
     margin-top: 6px;
-    font-size: 22px;
+    font-size: 26px;
 }
 
 .form-message {
