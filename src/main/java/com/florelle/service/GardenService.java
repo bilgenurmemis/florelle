@@ -44,10 +44,6 @@ public class GardenService {
 
         assignMissingSlots(garden, player.getGardenCapacity());
 
-        for (GardenPlant plant : garden) {
-            loadFlower(plant);
-        }
-
         return garden;
     }
 
@@ -99,8 +95,6 @@ public class GardenService {
                         HttpStatus.NOT_FOUND,
                         "Plant not found"
                 ));
-
-        loadFlower(plant);
 
         return plant;
     }
@@ -164,14 +158,5 @@ public class GardenService {
             if (!occupied.contains(i)) return i;
         }
         return -1;
-    }
-
-    private void loadFlower(GardenPlant plant) {
-
-        Flower flower = flowerService.getFlowerById(
-                plant.getFlowerId()
-        );
-
-        plant.setFlower(flower);
     }
 }

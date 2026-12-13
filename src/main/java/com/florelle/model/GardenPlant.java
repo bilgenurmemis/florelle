@@ -18,14 +18,12 @@ public class GardenPlant {
     @JoinColumn(name = "player_id", nullable = false)
     private Player player;
 
-    @Column(nullable = false)
-    private int flowerId;
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "flower_id", nullable = false)
+    private Flower flower;
 
     // Nullable so existing plants can be assigned a slot on first load.
     private Integer slotIndex;
-
-    @Transient
-    private Flower flower;
 
     private Instant wateredAt;
 
@@ -35,7 +33,6 @@ public class GardenPlant {
     public GardenPlant(Player player, Flower flower) {
         this.player = player;
         this.flower = flower;
-        this.flowerId = flower.getId();
     }
 
     public Integer getSlotIndex() {
@@ -51,15 +48,11 @@ public class GardenPlant {
     }
 
     public int getFlowerId() {
-        return flowerId;
+        return flower.getId();
     }
 
     public Flower getFlower() {
         return flower;
-    }
-
-    public void setFlower(Flower flower) {
-        this.flower = flower;
     }
 
     public Instant getWateredAt() {
