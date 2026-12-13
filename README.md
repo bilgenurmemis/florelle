@@ -86,6 +86,27 @@ Font: [Jersey 10](https://fonts.google.com/specimen/Jersey+10) (SIL Open Font Li
 Run the tests with `./mvnw test`. They use an in-memory H2 database, so MySQL
 is not needed for them.
 
+## Deploying online
+
+The repository has a `Dockerfile`, so it runs on any host that builds Docker
+images. The free setup I use:
+
+- **App:** [Render](https://render.com) free web service (Docker). It sleeps
+  after 15 minutes without visitors, so the first visit can take about a minute.
+- **Database:** [TiDB Cloud Starter](https://tidbcloud.com), a free MySQL
+  compatible database.
+
+Environment variables on the host:
+
+| Name          | Example                                                               |
+|---------------|-----------------------------------------------------------------------|
+| `DB_URL`      | `jdbc:mysql://<host>:4000/florelle?sslMode=VERIFY_IDENTITY`           |
+| `DB_USERNAME` | `<prefix>.root`                                                       |
+| `DB_PASSWORD` | the database password                                                 |
+
+`PORT` is set by the host. Tables and the flower catalog are created on the
+first start.
+
 ## API
 
 All endpoints except register and csrf need a logged-in session.
