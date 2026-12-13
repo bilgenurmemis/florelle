@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
@@ -104,7 +105,12 @@ public class GardenService {
 
         GardenPlant plant = getPlantById(username, plantId);
 
-        plant.water();
+        if (!plant.water(Instant.now())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "This plant is not thirsty right now"
+            );
+        }
 
         return plant;
     }
