@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Florelle</title>
+    <link rel="icon" href="/images/favicon.svg">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/title.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/title.js" defer></script>
+</head>
+<body>
+
+<div class="title-screen">
+    <img class="backyard" src="/images/backyard.svg" alt="" draggable="false">
+
+    <h1 class="logo">Florelle</h1>
+    <p class="tagline">a little backyard to grow flowers in</p>
+
+    <section class="board login-board">
+        <div class="tabs">
+            <button class="tab active" data-mode="login">Log in</button>
+            <button class="tab" data-mode="register">New gardener</button>
+        </div>
+
+        <form id="authForm">
+            <label>
+                Name
+                <input id="username" autocomplete="username" pattern="[a-z0-9_]{3,30}"
+                       title="3-30 characters: lowercase letters, numbers or _" required>
+            </label>
+            <label>
+                Password
+                <input id="password" type="password" autocomplete="current-password" minlength="12" required>
+            </label>
+            <p class="form-hint" id="hint"></p>
+            <button type="submit" id="submit">Enter the garden</button>
+        </form>
+
+        <p class="form-message" id="message" role="status"></p>
+    </section>
+</div>
+
+</body>
+</html>

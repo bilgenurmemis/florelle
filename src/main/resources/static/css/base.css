@@ -1,0 +1,107 @@
+/* base.css
+   Colors, font and buttons shared by the title screen and the garden. */
+
+@font-face {
+    font-family: 'Patrick Hand';
+    src: url('/fonts/patrick-hand-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+    font-family: 'Patrick Hand';
+    src: url('/fonts/patrick-hand-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+
+:root {
+    --ink: #4a3426;
+    --paper: #fff6e0;
+    --paper-dark: #f1e2bd;
+    --wood: #c4874f;
+    --wood-light: #dca877;
+    --wood-dark: #8a5a35;
+    --leaf: #7aa652;
+    --leaf-dark: #5d8a42;
+    --grass: #a9cb6c;
+    --berry: #e0524f;
+    --sky: #8fc9d6;
+    --gold: #f6cf4f;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    height: 100%;
+}
+
+body {
+    font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+    font-size: 20px;
+    color: var(--ink);
+    background: #6f9a4c;
+    overflow: hidden;
+    user-select: none;
+}
+
+button, input {
+    font: inherit;
+    color: inherit;
+}
+
+/* Chunky buttons with a hard shadow, like in a board game */
+button {
+    cursor: pointer;
+    background: var(--leaf);
+    color: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 4px 14px;
+    box-shadow: 0 4px 0 var(--ink);
+    transition: transform .08s;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ink);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    background: #b7ab92;
+    color: #f4ecd9;
+}
+
+button:focus-visible, input:focus-visible {
+    outline: 3px dashed var(--gold);
+    outline-offset: 3px;
+}
+
+/* A sheet of paper pinned to a wooden board */
+.board {
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 0 0 0 8px var(--wood), 0 0 0 11px var(--ink), 0 14px 0 6px rgba(74, 52, 38, .35);
+}
+
+/* Red ribbon used for titles */
+.ribbon {
+    display: inline-block;
+    margin: 0;
+    padding: 2px 28px 6px;
+    font-size: 30px;
+    font-weight: normal;
+    color: var(--paper);
+    background: var(--berry);
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 0 4px 0 var(--ink);
+    transform: rotate(-2deg);
+}

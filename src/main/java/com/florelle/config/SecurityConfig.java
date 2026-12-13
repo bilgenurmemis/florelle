@@ -6,6 +6,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -42,8 +45,14 @@ public class SecurityConfig {
 
         http.authorizeHttpRequests(auth -> auth
 
+                // The title screen and everything it needs is public
                 .requestMatchers(
-                        "/register.html",
+                        "/",
+                        "/index.html",
+                        "/css/**",
+                        "/js/**",
+                        "/fonts/**",
+                        "/images/**",
                         "/api/auth/register",
                         "/api/auth/csrf",
                         "/error"
@@ -52,14 +61,27 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
         );
 
+        // The login form is on the title screen (index.html)
         http.formLogin(form -> form
+                .loginPage("/")
+                .loginProcessingUrl("/login")
                 .defaultSuccessUrl("/garden.html", true)
+                .failureUrl("/?error")
                 .permitAll()
         );
 
         http.logout(logout -> logout
-                .logoutSuccessUrl("/login")
+                .logoutSuccessUrl("/?logout")
                 .permitAll()
+        );
+
+        // API calls without a session get 401 instead of a redirect to the
+        // login page, so the JavaScript can handle it.
+        http.exceptionHandling(e -> e
+                .defaultAuthenticationEntryPointFor(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                        PathPatternRequestMatcher.withDefaults().matcher("/api/**")
+                )
         );
 
         return http.build();
