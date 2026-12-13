@@ -164,7 +164,9 @@ function renderSeedTray() {
 
     tray.hidden = tool !== 'seeds';
     if (!owned.length) {
-        tray.innerHTML = '<p class="tray-empty">No seeds left. Visit the shop!</p>';
+        tray.innerHTML = isStuck()
+            ? '<p class="tray-empty">Out of coins and seeds?</p><button id="neighborSeeds">Ask the neighbor</button>'
+            : '<p class="tray-empty">No seeds left. Visit the shop!</p>';
         return;
     }
     tray.innerHTML = owned.map(f => `
@@ -334,7 +336,20 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeModal();
 });
 
+// True when the player cannot do anything anymore: no coins for a seed,
+// no seeds, nothing growing and nothing to sell. The server checks this too.
+function isStuck() {
+    const unlocked = flowers.filter(f => f.requiredLevel <= player.level);
+    const cheapest = Math.min(...unlocked.map(f => f.seedPrice));
+    const hasFlowers = Object.values(player.harvestedFlowers).some(n => n > 0);
+    return player.coins < cheapest && plants.length === 0 && !hasFlowers;
+}
+
 $('seedTray').onclick = e => {
+    if (e.target.id === 'neighborSeeds') {
+        send('/api/garden/neighbor-seeds', null, null, 'Your neighbor gave you 3 seeds. Good luck!');
+        return;
+    }
     const packet = e.target.closest('[data-seed]');
     if (packet) {
         selectedSeed = Number(packet.dataset.seed);
