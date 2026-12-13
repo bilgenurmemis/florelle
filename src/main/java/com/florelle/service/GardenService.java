@@ -137,6 +137,14 @@ public class GardenService {
         return plant;
     }
 
+    /** Removes a plant without a harvest. The seed is lost. */
+    public void digUpPlant(String username, int plantId) {
+
+        GardenPlant plant = getPlantById(username, plantId);
+
+        gardenPlantRepository.delete(plant);
+    }
+
     // Existing plants are assigned a stable slot without deleting saved data.
     private Set<Integer> assignMissingSlots(List<GardenPlant> garden, int capacity) {
         Set<Integer> occupied = new HashSet<>();

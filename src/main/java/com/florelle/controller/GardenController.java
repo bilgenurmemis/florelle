@@ -3,6 +3,7 @@ package com.florelle.controller;
 import com.florelle.model.GardenPlant;
 import com.florelle.service.GardenService;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -53,6 +54,17 @@ public class GardenController {
             Principal principal) {
 
         return gardenService.harvestPlant(
+                principal.getName(), plantId
+        );
+    }
+
+    @PostMapping("/dig/{plantId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void digUpPlant(
+            @PathVariable("plantId") int plantId,
+            Principal principal) {
+
+        gardenService.digUpPlant(
                 principal.getName(), plantId
         );
     }
