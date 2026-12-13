@@ -1,0 +1,378 @@
+:root {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #473c29;
+    background: #eee9d6;
+    --leaf: #496344;
+    --cream: #fff9e9;
+    --line: #d3bd8b;
+    --brown: #805734
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(ellipse at top, #fff7e2, #e5e4cb 85%);
+    min-height: 100vh
+}
+
+button, select {
+    font: inherit
+}
+
+button {
+    cursor: pointer;
+    color: #fffaf0;
+    background: var(--leaf);
+    border: 1px solid #374b32;
+    border-radius: 10px;
+    padding: 9px 14px;
+    box-shadow: 0 2px 0 #31442d33
+}
+
+button:hover:not(:disabled) {
+    filter: brightness(1.12)
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed
+}
+
+button:focus-visible, select:focus-visible {
+    outline: 3px solid #deac51;
+    outline-offset: 3px
+}
+
+.shell {
+    max-width: 1320px;
+    margin: auto;
+    padding: 20px 24px 36px
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    justify-content: space-between;
+    padding: 4px 3px 16px
+}
+
+.eyebrow {
+    font: 700 10px system-ui, sans-serif;
+    letter-spacing: .17em;
+    color: #6a7751
+}
+
+h1 {
+    font-size: clamp(30px, 4vw, 46px);
+    letter-spacing: -.045em;
+    line-height: 1;
+    margin: 5px 0;
+    color: #385b40
+}
+
+h1 span {
+    color: #c88187;
+    font-size: .72em
+}
+
+.stats {
+    display: flex;
+    gap: 22px;
+    align-items: center
+}
+
+.stats > div {
+    display: grid;
+    gap: 4px;
+    min-width: 65px
+}
+
+.stats strong {
+    font-size: 22px
+}
+
+.stats small, .hint, label {
+    font: 12px/1.5 system-ui, sans-serif;
+    color: #6d654d
+}
+
+progress {
+    width: 105px;
+    height: 9px;
+    accent-color: #738c51
+}
+
+.quiet {
+    background: #f7eed5;
+    color: #70532e;
+    border-color: #d3bd8b
+}
+
+.garden-frame {
+    border: 4px solid #b69a62;
+    border-radius: 17px;
+    overflow: hidden;
+    background: #f9f0d8;
+    box-shadow: 0 9px 30px #544a3430
+}
+
+.garden {
+    position: relative;
+    aspect-ratio: 1648/928;
+    isolation: isolate
+}
+
+.garden > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none
+}
+
+.plot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 11%;
+    height: 13%;
+    background: none;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0;
+    filter: drop-shadow(1px 3px 2px #57482444)
+}
+
+.plot:hover:not(:disabled) {
+    filter: brightness(1.12) drop-shadow(0 0 5px #ffe7a0)
+}
+
+.soil {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: 11%;
+    height: 51%;
+    border-radius: 48%;
+    background: repeating-linear-gradient(165deg, #94623b 0 12%, #ad794c 14% 21%, #94623b 24% 32%);
+    border: 2px solid #75512d;
+    box-shadow: inset 0 2px 4px #68452166, 0 3px 0 #6c4a29
+}
+
+.plant-icon {
+    position: absolute;
+    bottom: 25%;
+    font-size: clamp(14px, 4.3vw, 58px);
+    line-height: 1;
+    z-index: 1
+}
+
+.plot-label {
+    position: relative;
+    z-index: 2;
+    line-height: 1.2;
+    background: #fff5d7ed;
+    border: 1px solid #9f8550;
+    color: #574a30;
+    padding: 2px 6px;
+    border-radius: 7px;
+    font: 600 clamp(8px, 1vw, 12px) system-ui, sans-serif;
+    white-space: nowrap
+}
+
+.plot.locked {
+    opacity: .6;
+    cursor: not-allowed;
+    filter: none
+}
+
+.plot.locked .soil {
+    background: #88934c66;
+    border: 1px dashed #e9db9a;
+    box-shadow: none
+}
+
+.plot.ready .soil {
+    border-color: #f9dd8d;
+    box-shadow: 0 0 10px #ffe99b
+}
+
+.garden-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    gap: 12px;
+    font: 600 13px system-ui, sans-serif
+}
+
+#message {
+    margin: 12px 0;
+    min-height: 24px;
+    color: #4d6840;
+    font: 14px system-ui, sans-serif
+}
+
+#message.error {
+    color: #9b413c
+}
+
+.workbench {
+    display: grid;
+    grid-template-columns:minmax(200px, 1fr) 2.5fr;
+    gap: 14px
+}
+
+.panel {
+    background: var(--cream);
+    border: 1px solid var(--line);
+    padding: 18px;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px #6d553013
+}
+
+h2 {
+    font-size: 24px;
+    margin: 7px 0 13px
+}
+
+label {
+    display: block;
+    margin-bottom: 8px
+}
+
+select {
+    width: 100%;
+    padding: 10px;
+    background: #faf2dc;
+    border: 1px solid #c8ad76;
+    border-radius: 8px;
+    color: #473c29
+}
+
+.tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px
+}
+
+.tabs button {
+    background: #eee5cc;
+    color: #6e5a3e;
+    border-color: #d8c59a;
+    box-shadow: none;
+    font-size: 13px
+}
+
+.tabs .active {
+    background: var(--leaf);
+    color: white;
+    border-color: var(--leaf)
+}
+
+.items {
+    display: grid;
+    grid-template-columns:repeat(auto-fit, minmax(155px, 1fr));
+    gap: 9px
+}
+
+.item {
+    background: #fbf3dd;
+    border: 1px solid #e4d3a9;
+    border-radius: 9px;
+    padding: 10px;
+    display: grid;
+    gap: 7px
+}
+
+.item strong {
+    font-size: 15px
+}
+
+.item small {
+    font: 11px/1.5 system-ui, sans-serif;
+    color: #756647
+}
+
+.item button {
+    font-size: 12px;
+    padding: 6px
+}
+
+.flower-icon {
+    font-size: 25px
+}
+
+.empty {
+    font: 13px system-ui, sans-serif;
+    color: #756647
+}
+
+.extra {
+    margin: 5px 0;
+    padding: 8px 12px;
+    background: #fff7e2;
+    color: #60482b;
+    font: 12px system-ui, sans-serif
+}
+
+@media (max-width: 700px) {
+    .shell {
+        padding: 12px 8px
+    }
+
+    .topbar {
+        gap: 10px;
+        flex-wrap: wrap
+    }
+
+    .stats {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px
+    }
+
+    .stats strong {
+        font-size: 17px
+    }
+
+    .workbench {
+        grid-template-columns:1fr
+    }
+
+    .garden-frame {
+        border-width: 2px
+    }
+
+    .garden-footer {
+        font-size: 11px;
+        padding: 8px
+    }
+
+    .garden-footer button {
+        font-size: 11px;
+        padding: 6px
+    }
+
+    .plot-label {
+        padding: 1px 3px
+    }
+
+    .soil {
+        border-width: 1px
+    }
+
+    .panel {
+        padding: 12px
+    }
+}

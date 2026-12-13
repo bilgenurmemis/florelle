@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Florelle · My Garden</title>
+  <link rel="stylesheet" href="/garden.css">
+  <script src="/garden.js" defer></script>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div><span class="eyebrow">A LITTLE PLACE TO GROW</span><h1>Florelle<span> ❀</span></h1></div>
+    <div class="stats"><div><small>Gardener</small><strong id="username">—</strong></div><div><small>Coins</small><strong id="coins">—</strong></div><div><small>Level <span id="level">—</span></small><progress id="xp" max="100" value="0"></progress><small id="xpText"></small></div></div>
+    <button class="quiet" id="logout">Log out</button>
+  </header>
+  <section class="garden-frame" aria-label="Your garden">
+    <div class="garden" id="garden"><img src="/images/garden.png" alt="Illustrated cottage garden" draggable="false"><div id="plots"></div></div>
+    <div class="garden-footer"><span id="capacity">Loading garden…</span><button id="upgrade" disabled>Expand garden</button></div>
+  </section>
+  <div id="message" role="status" aria-live="polite">Connecting to your garden…</div>
+  <section class="workbench">
+    <div class="panel"><span class="eyebrow">01 / PLANT</span><h2>Seed pouch</h2><label for="seed">Choose a seed, then click an empty plot.</label><select id="seed" disabled></select><p class="hint">Click a planted flower to water it. When it is ready, click again to harvest.</p></div>
+    <div class="panel catalog"><div class="tabs" role="group" aria-label="Garden menus"><button data-tab="shop" class="active">Seed shop</button><button data-tab="inventory">Harvest basket</button><button data-tab="collection">Collection</button></div><div id="items" class="items"></div></div>
+  </section>
+</main>
+</body></html>

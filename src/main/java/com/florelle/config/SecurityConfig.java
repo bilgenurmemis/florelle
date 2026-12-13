@@ -53,7 +53,7 @@ public class SecurityConfig {
         );
 
         http.formLogin(form -> form
-                .defaultSuccessUrl("/api/player", true)
+                .defaultSuccessUrl("/garden.html", true)
                 .permitAll()
         );
 
