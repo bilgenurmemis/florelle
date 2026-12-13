@@ -15,7 +15,7 @@ const pixelCache = {};
 function svgToImage(svg, width, height) {
     // Remove the thin vector outlines; pixel art gets its own outline below
     const source = svg
-        .replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" `)
+        .replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" shape-rendering="crispEdges" `)
         .replace(/stroke-width="1\.[46]"/g, 'stroke-width="0.01"')
         .replace(/stroke-width="4"/g, 'stroke-width="6"');
 
