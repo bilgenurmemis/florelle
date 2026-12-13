@@ -1,27 +1,146 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Florelle · My Garden</title>
-  <link rel="stylesheet" href="/garden.css">
-  <script src="/garden.js" defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Florelle · My Garden</title>
+    <link rel="icon" href="/images/favicon.svg">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/garden.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/art.js" defer></script>
+    <script src="/js/garden.js" defer></script>
 </head>
 <body>
-<main class="shell">
-  <header class="topbar">
-    <div><span class="eyebrow">A LITTLE PLACE TO GROW</span><h1>Florelle<span> ❀</span></h1></div>
-    <div class="stats"><div><small>Gardener</small><strong id="username">—</strong></div><div><small>Coins</small><strong id="coins">—</strong></div><div><small>Level <span id="level">—</span></small><progress id="xp" max="100" value="0"></progress><small id="xpText"></small></div></div>
-    <button class="quiet" id="logout">Log out</button>
-  </header>
-  <section class="garden-frame" aria-label="Your garden">
-    <div class="garden" id="garden"><img src="/images/garden.png" alt="Illustrated cottage garden" draggable="false"><div id="plots"></div></div>
-    <div class="garden-footer"><span id="capacity">Loading garden…</span><button id="upgrade" disabled>Expand garden</button></div>
-  </section>
-  <div id="message" role="status" aria-live="polite">Connecting to your garden…</div>
-  <section class="workbench">
-    <div class="panel"><span class="eyebrow">01 / PLANT</span><h2>Seed pouch</h2><label for="seed">Choose a seed, then click an empty plot.</label><select id="seed" disabled></select><p class="hint">Click a planted flower to water it. When it is ready, click again to harvest.</p></div>
-    <div class="panel catalog"><div class="tabs" role="group" aria-label="Garden menus"><button data-tab="shop" class="active">Seed shop</button><button data-tab="inventory">Harvest basket</button><button data-tab="collection">Collection</button></div><div id="items" class="items"></div></div>
-  </section>
-</main>
-</body></html>
+
+<!-- Small drawings used by the buttons. <use href="#icon-..."> shows one. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <g id="icon-coin" stroke="#5a4636" stroke-width="2.5">
+            <circle cx="20" cy="20" r="15" fill="#f6cf4f"/>
+            <circle cx="20" cy="20" r="10" fill="none" stroke="#c99a2e"/>
+            <path d="M17 14 q8 -2 6 6 q-2 6 -6 6" fill="none" stroke="#c99a2e"/>
+        </g>
+        <g id="icon-seeds" stroke="#5a4636" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M10 14 q10 -8 20 0 l3 18 q-13 6 -26 0 Z" fill="#e5c98f"/>
+            <path d="M12 14 q8 4 16 0" fill="none"/>
+            <ellipse cx="17" cy="24" rx="2.5" ry="3.5" fill="#8a5a3a"/>
+            <ellipse cx="24" cy="27" rx="2.5" ry="3.5" fill="#8a5a3a"/>
+        </g>
+        <g id="icon-can" stroke="#5a4636" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M9 16 h18 v16 q-9 4 -18 0 Z" fill="#8fc9d6"/>
+            <path d="M27 20 l9 -8" fill="none" stroke-width="4"/>
+            <path d="M33 10 l5 -2 l1 6 Z" fill="#8fc9d6"/>
+            <path d="M12 16 q6 -10 12 0" fill="none"/>
+        </g>
+        <g id="icon-shovel" stroke="#5a4636" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M28 6 l-12 16" stroke="#c4874f" stroke-width="5"/>
+            <path d="M25 4 l7 5" stroke-width="4"/>
+            <path d="M14 18 l8 6 l-6 10 q-6 2 -9 -3 Z" fill="#b9c6cc"/>
+        </g>
+        <g id="icon-shop" stroke="#5a4636" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M6 16 l4 -8 h20 l4 8 Z" fill="#e0524f"/>
+            <path d="M14 8 l-2 8 M20 8 v8 M26 8 l2 8" fill="none" stroke="#fff6e0" stroke-width="3"/>
+            <rect x="9" y="16" width="22" height="16" fill="#e5c98f"/>
+            <rect x="16" y="22" width="8" height="10" fill="#a8693d"/>
+        </g>
+        <g id="icon-basket" stroke="#5a4636" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M12 18 q8 -16 16 0" fill="none" stroke-width="3"/>
+            <circle cx="15" cy="16" r="4" fill="#f4a6b7"/>
+            <circle cx="23" cy="14" r="4" fill="#f6d243"/>
+            <path d="M6 18 h28 l-4 16 h-20 Z" fill="#d39a5f"/>
+            <path d="M8 24 h24 M10 29 h20" fill="none" stroke-width="1.5"/>
+        </g>
+        <g id="icon-book" stroke="#5a4636" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M8 8 h20 q4 0 4 4 v22 h-20 q-4 0 -4 -4 Z" fill="#7aa652"/>
+            <path d="M12 30 h20" fill="none"/>
+            <circle cx="20" cy="18" r="4" fill="#f4a6b7"/>
+            <path d="M20 22 v5" fill="none"/>
+        </g>
+        <g id="icon-door" stroke="#5a4636" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M11 34 V12 q9 -10 18 0 V34 Z" fill="#a8693d"/>
+            <circle cx="25" cy="23" r="1.8" fill="#f6cf4f"/>
+        </g>
+        <g id="icon-drop" stroke="#5a4636" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M20 6 q12 14 9 22 q-3 7 -9 7 q-6 0 -9 -7 q-3 -8 9 -22 Z" fill="#8fc9d6"/>
+            <path d="M16 24 q0 4 4 5" fill="none" stroke="#e8f6f8"/>
+        </g>
+        <g id="icon-lock" stroke="#5a4636" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M13 18 v-4 q7 -10 14 0 v4" fill="none" stroke-width="3"/>
+            <rect x="10" y="18" width="20" height="16" rx="3" fill="#f6cf4f"/>
+        </g>
+    </defs>
+</svg>
+
+<div class="world">
+
+    <!-- The backyard. Plots are placed on top of the picture with percentages. -->
+    <main class="scene tool-seeds" id="scene" aria-label="Your backyard">
+        <img class="backyard" src="/images/backyard.svg" alt="" draggable="false">
+        <div id="plots"></div>
+        <div id="effects"></div>
+    </main>
+
+    <!-- Top left: who is playing -->
+    <header class="hud hud-player">
+        <div class="level-badge" title="Level"><span id="level">1</span></div>
+        <div>
+            <div class="player-name" id="username">...</div>
+            <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+            <small id="xpText">0 / 100 xp</small>
+        </div>
+    </header>
+
+    <!-- Top right: coins and menus -->
+    <nav class="hud hud-menu">
+        <div class="coin-counter" id="coinBox">
+            <svg viewBox="0 0 40 40"><use href="#icon-coin"/></svg>
+            <span id="coins">0</span>
+        </div>
+        <button class="round-btn" data-open="shop" title="Seed shop">
+            <svg viewBox="0 0 40 40"><use href="#icon-shop"/></svg>
+        </button>
+        <button class="round-btn" data-open="basket" title="Harvest basket">
+            <svg viewBox="0 0 40 40"><use href="#icon-basket"/></svg>
+            <span class="count-dot" id="basketCount" hidden></span>
+        </button>
+        <button class="round-btn" data-open="album" title="Flower album">
+            <svg viewBox="0 0 40 40"><use href="#icon-book"/></svg>
+        </button>
+        <button class="round-btn" id="logout" title="Leave the garden">
+            <svg viewBox="0 0 40 40"><use href="#icon-door"/></svg>
+        </button>
+    </nav>
+
+    <!-- Bottom: tools. Keys 1, 2, 3 also switch tools. -->
+    <footer class="hud hud-tools">
+        <div class="seed-tray" id="seedTray"></div>
+        <div class="toolbar">
+            <button class="tool active" data-tool="seeds" title="Seeds (1)">
+                <svg viewBox="0 0 40 40"><use href="#icon-seeds"/></svg><kbd>1</kbd>
+            </button>
+            <button class="tool" data-tool="water" title="Watering can (2)">
+                <svg viewBox="0 0 40 40"><use href="#icon-can"/></svg><kbd>2</kbd>
+            </button>
+            <button class="tool" data-tool="shovel" title="Shovel (3)">
+                <svg viewBox="0 0 40 40"><use href="#icon-shovel"/></svg><kbd>3</kbd>
+            </button>
+        </div>
+    </footer>
+
+    <div class="note" id="note" role="status" aria-live="polite"></div>
+    <div class="banner" id="banner" hidden></div>
+
+    <!-- Pop-up window used by the shop, basket and album -->
+    <div class="modal-backdrop" id="modal" hidden>
+        <section class="modal" role="dialog" aria-labelledby="modalTitle">
+            <h2 class="ribbon" id="modalTitle"></h2>
+            <button class="close-btn" id="modalClose" title="Close">×</button>
+            <p class="modal-hint" id="modalHint"></p>
+            <div class="card-grid" id="modalBody"></div>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>

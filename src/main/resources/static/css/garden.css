@@ -1,0 +1,693 @@
+/* garden.css
+   The game screen. The backyard fills the window and the HUD
+   (player info, coins, tools) floats on top of it. */
+
+/* ---------- the backyard ---------- */
+
+.world {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #6f9a4c;
+}
+
+/* Always 16:10, as big as the window allows */
+.scene {
+    position: relative;
+    width: min(100vw, 160vh);
+    aspect-ratio: 16 / 10;
+    isolation: isolate; /* keeps the plots' z-index inside the scene */
+}
+
+.backyard {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* The mouse pointer changes to the chosen tool */
+.scene.tool-seeds .plot  { cursor: url('/images/cursor-seeds.svg') 8 8, pointer; }
+.scene.tool-water .plot  { cursor: url('/images/cursor-can.svg') 6 6, pointer; }
+.scene.tool-shovel .plot { cursor: url('/images/cursor-shovel.svg') 6 30, pointer; }
+
+/* ---------- plots ---------- */
+
+#plots {
+    position: absolute;
+    inset: 0;
+}
+
+.plot {
+    position: absolute;
+    width: 8.4%;
+    aspect-ratio: 1 / .6;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+.plot:hover:not(:disabled) {
+    transform: translate(-50%, -52%);
+}
+
+.plot:active:not(:disabled) {
+    transform: translate(-50%, -49%);
+    box-shadow: none;
+}
+
+.plot:disabled {
+    background: none;
+    cursor: default;
+}
+
+/* Raised bed: a wooden frame with dark soil inside */
+.soil {
+    position: absolute;
+    inset: 0;
+    border: 2.5px solid #7d5534;
+    border-radius: 45% 45% 40% 40% / 50% 50% 45% 45%;
+    background:
+        repeating-linear-gradient(170deg, transparent 0 11px, rgba(70, 40, 20, .13) 11px 14px),
+        radial-gradient(ellipse at 50% 35%, #a2714a 0%, #8a5f3e 60%, #76503a 100%);
+    box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .12), inset 0 5px 0 rgba(255, 220, 180, .18), 0 6px 0 rgba(93, 138, 66, .55);
+}
+
+.plot.empty:hover .soil {
+    background-color: #8c6142;
+}
+
+.plot.empty:hover::after {
+    content: '+';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 40px;
+    color: var(--paper);
+    opacity: .8;
+}
+
+/* The plant picture stands on the soil and can grow above the plot */
+.plant-art {
+    position: absolute;
+    left: 50%;
+    bottom: 30%;
+    width: 112%;
+    transform: translateX(-50%);
+    overflow: visible;
+    pointer-events: none;
+    transform-origin: 50% 90%;
+    animation: sway 4s ease-in-out infinite;
+}
+
+.plant-art.is-thirsty {
+    filter: saturate(.55) brightness(.95);
+    animation: none;
+}
+
+@keyframes sway {
+    0%, 100% { transform: translateX(-50%) rotate(-1.5deg); }
+    50%      { transform: translateX(-50%) rotate(1.5deg); }
+}
+
+.plot.ready .plant-art {
+    animation: sway 4s ease-in-out infinite, glow 1.6s ease-in-out infinite;
+}
+
+@keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 240, 160, 0)); }
+    50%      { filter: drop-shadow(0 0 8px rgba(255, 240, 160, .95)); }
+}
+
+/* Locked plots: just grass with a wooden price sign */
+.plot.locked .sign {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-3deg);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 10px 2px 4px;
+    background: var(--wood-light);
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: 0 4px 0 var(--ink);
+    color: var(--ink);
+    font-size: 20px;
+}
+
+.plot.locked .sign svg {
+    width: 26px;
+    height: 26px;
+}
+
+/* Bubble above a plant: water drop, timer or "ready" flower */
+.status {
+    position: absolute;
+    right: -18%;
+    top: -38%;
+    pointer-events: none;
+    white-space: nowrap;
+    color: var(--ink);
+}
+
+.status.timer {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: -16%;
+    transform: translateX(-50%);
+    padding: 0 8px;
+    font-size: 16px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+}
+
+.status.bubble {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 50% 50% 50% 8px;
+    animation: bob 1.2s ease-in-out infinite;
+}
+
+.status.bubble svg {
+    width: 26px;
+    height: 26px;
+}
+
+.status.ready-bubble {
+    color: var(--berry);
+    font-size: 24px;
+}
+
+@keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+/* ---------- effects ---------- */
+
+#effects {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.effect {
+    position: absolute;
+    transform: translate(-50%, -50%);
+}
+
+.drops i {
+    position: absolute;
+    width: 9px;
+    height: 13px;
+    background: var(--sky);
+    border: 2px solid var(--ink);
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    animation: drop .7s ease-in forwards;
+}
+
+.drops i:nth-child(1) { left: -30px; animation-delay: 0s; }
+.drops i:nth-child(2) { left: -12px; animation-delay: .12s; }
+.drops i:nth-child(3) { left: 6px;   animation-delay: .05s; }
+.drops i:nth-child(4) { left: 22px;  animation-delay: .2s; }
+.drops i:nth-child(5) { left: -4px;  animation-delay: .3s; }
+
+@keyframes drop {
+    from { top: -70px; opacity: 1; }
+    to   { top: 10px; opacity: 0; }
+}
+
+.dirt i {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #8a5a3a;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    animation: dirt .6s ease-out forwards;
+}
+
+.dirt i:nth-child(1) { --dx: -34px; }
+.dirt i:nth-child(2) { --dx: -12px; }
+.dirt i:nth-child(3) { --dx: 14px; }
+.dirt i:nth-child(4) { --dx: 34px; }
+
+@keyframes dirt {
+    0%   { transform: translate(0, 0); opacity: 1; }
+    50%  { transform: translate(calc(var(--dx) * .6), -30px); }
+    100% { transform: translate(var(--dx), 4px); opacity: 0; }
+}
+
+.float-text {
+    font-size: 28px;
+    color: var(--paper);
+    -webkit-text-stroke: 1px var(--ink);
+    text-shadow: 0 3px 0 var(--ink);
+    animation: float-up 1.4s ease-out forwards;
+}
+
+@keyframes float-up {
+    from { margin-top: -20px; opacity: 1; }
+    to   { margin-top: -110px; opacity: 0; }
+}
+
+.pop .flower-icon {
+    width: 70px;
+    animation: pop 1.2s ease-out forwards;
+}
+
+@keyframes pop {
+    0%   { transform: scale(.4) translateY(0); }
+    30%  { transform: scale(1.2) translateY(-40px); }
+    100% { transform: scale(.8) translateY(-60px); opacity: 0; }
+}
+
+/* ---------- HUD ---------- */
+
+.hud {
+    position: fixed;
+    z-index: 10;
+}
+
+.hud-player {
+    top: 14px;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 18px 6px 8px;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 40px 18px 18px 40px;
+    box-shadow: 0 5px 0 var(--ink);
+}
+
+.level-badge {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    color: var(--paper);
+    background: var(--leaf);
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    box-shadow: inset 0 -5px 0 var(--leaf-dark);
+}
+
+.player-name {
+    font-size: 24px;
+    line-height: 1;
+}
+
+.xp-bar {
+    width: 140px;
+    height: 14px;
+    margin: 4px 0 0;
+    background: var(--paper-dark);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.xp-fill {
+    height: 100%;
+    width: 0;
+    background: var(--gold);
+    border-right: 2px solid var(--ink);
+    transition: width .5s;
+}
+
+.hud-player small {
+    font-size: 15px;
+}
+
+.hud-menu {
+    top: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.coin-counter {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 16px 2px 4px;
+    font-size: 26px;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 30px;
+    box-shadow: 0 5px 0 var(--ink);
+}
+
+.coin-counter svg {
+    width: 40px;
+    height: 40px;
+}
+
+.coin-counter.bump {
+    animation: bump .35s;
+}
+
+@keyframes bump {
+    50% { transform: scale(1.15); }
+}
+
+.round-btn {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    padding: 6px;
+    border-radius: 50%;
+    background: var(--paper);
+}
+
+.round-btn svg {
+    width: 100%;
+    height: 100%;
+}
+
+.count-dot {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    min-width: 26px;
+    padding: 0 6px;
+    font-size: 16px;
+    color: var(--paper);
+    background: var(--berry);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+}
+
+/* ---------- tool bar ---------- */
+
+.hud-tools {
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--wood);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: inset 0 -6px 0 var(--wood-dark), 0 5px 0 var(--ink);
+}
+
+.tool {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    padding: 6px;
+    background: var(--paper);
+}
+
+.tool svg {
+    width: 100%;
+    height: 100%;
+}
+
+.tool.active {
+    background: var(--gold);
+    transform: translateY(-6px);
+}
+
+.tool kbd {
+    position: absolute;
+    right: 3px;
+    bottom: 0;
+    font: inherit;
+    font-size: 14px;
+    opacity: .6;
+}
+
+.seed-tray {
+    display: flex;
+    gap: 8px;
+    padding: 6px 10px;
+    max-width: 90vw;
+    overflow-x: auto;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 0 4px 0 var(--ink);
+}
+
+.seed-tray[hidden] {
+    display: none;
+}
+
+.packet {
+    position: relative;
+    width: 56px;
+    height: 64px;
+    padding: 4px;
+    background: #f1d9a8;
+    border-radius: 6px 6px 10px 10px;
+    box-shadow: 0 3px 0 var(--ink);
+}
+
+.packet.selected {
+    background: var(--gold);
+    transform: translateY(-4px);
+}
+
+.packet .flower-icon {
+    width: 100%;
+    height: 100%;
+}
+
+.packet-count {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    min-width: 22px;
+    font-size: 15px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    color: var(--ink);
+}
+
+.tray-empty {
+    margin: 4px 8px;
+}
+
+/* ---------- messages ---------- */
+
+.note {
+    position: fixed;
+    z-index: 20;
+    left: 50%;
+    top: 16px;
+    transform: translate(-50%, -140%) rotate(-1deg);
+    padding: 6px 22px;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: 0 5px 0 var(--ink);
+    transition: transform .25s;
+    max-width: 50vw;
+    text-align: center;
+}
+
+.note.show {
+    transform: translate(-50%, 0) rotate(-1deg);
+}
+
+.note.warning {
+    background: #ffd9cf;
+}
+
+.banner {
+    position: fixed;
+    z-index: 30;
+    left: 50%;
+    top: 40%;
+    transform: translate(-50%, -50%);
+    padding: 10px 60px 16px;
+    font-size: 64px;
+    color: var(--paper);
+    background: var(--berry);
+    border: 4px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 0 8px 0 var(--ink);
+    animation: banner-in .5s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+@keyframes banner-in {
+    from { transform: translate(-50%, -50%) scale(.2); }
+}
+
+/* ---------- pop-up windows ---------- */
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    background: rgba(60, 40, 25, .45);
+}
+
+.modal-backdrop[hidden] {
+    display: none;
+}
+
+.modal {
+    position: relative;
+    width: min(860px, 92vw);
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 22px 22px;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 0 0 0 8px var(--wood), 0 0 0 11px var(--ink), 0 18px 0 6px rgba(74, 52, 38, .35);
+}
+
+.modal .ribbon {
+    margin-top: -24px;
+}
+
+.modal-hint {
+    margin: 8px 0 12px;
+}
+
+.close-btn {
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    font-size: 30px;
+    line-height: 1;
+    border-radius: 50%;
+    background: var(--berry);
+}
+
+.card-grid {
+    width: 100%;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+    padding: 6px 6px 12px;
+}
+
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    padding: 10px;
+    background: #fffbef;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 0 4px 0 var(--paper-dark);
+}
+
+.card .flower-icon {
+    width: 70px;
+    height: 70px;
+}
+
+.card h3 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: normal;
+}
+
+.card small {
+    font-size: 15px;
+    line-height: 1.15;
+    flex: 1;
+}
+
+.card .owned {
+    font-size: 14px;
+    opacity: .7;
+}
+
+/* Seed packets look like little paper bags */
+.packet-card {
+    background: #f6e2b6;
+    border-radius: 6px 6px 14px 14px;
+}
+
+.packet-card::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    border-top: 2px dashed rgba(74, 52, 38, .4);
+}
+
+.card.is-locked .flower-icon {
+    filter: grayscale(1) opacity(.45);
+}
+
+.album-card.unknown .flower-icon {
+    filter: brightness(0) opacity(.25);
+}
+
+.rarity {
+    font-size: 14px;
+    padding: 0 8px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper-dark);
+}
+
+.rarity-uncommon .rarity  { background: #cfe6b4; }
+.rarity-rare .rarity      { background: #bfe1e8; }
+.rarity-epic .rarity      { background: #e3cdf3; }
+.rarity-legendary .rarity { background: var(--gold); }
+
+.rarity-legendary.packet-card,
+.rarity-legendary.album-card:not(.unknown) {
+    box-shadow: 0 0 0 3px var(--gold), 0 4px 0 3px var(--ink);
+}
+
+.empty {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+/* Small screens: smaller HUD */
+@media (max-width: 800px) {
+    body { font-size: 17px; }
+    .tool { width: 54px; height: 54px; }
+    .round-btn { width: 46px; height: 46px; }
+    .level-badge { width: 46px; height: 46px; font-size: 22px; }
+    .xp-bar { width: 90px; }
+}
