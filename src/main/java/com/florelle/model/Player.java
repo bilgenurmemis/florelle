@@ -24,6 +24,7 @@ public class Player {
 
     private int coins = 100;
     private int xp = 0;
+    public static final int MAX_GARDEN_CAPACITY = 12;
     private int gardenCapacity = 6;
 
     @ElementCollection
@@ -157,7 +158,9 @@ public class Player {
     }
 
     public void expandGarden() {
-        gardenCapacity += 2;
+        if (gardenCapacity < MAX_GARDEN_CAPACITY) {
+            gardenCapacity = Math.min(gardenCapacity + 2, MAX_GARDEN_CAPACITY);
+        }
     }
 
     public FlowerCollection getFlowerCollection() {

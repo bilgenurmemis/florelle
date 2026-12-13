@@ -11,6 +11,9 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.Comparator;
 
 @Service
 @Transactional
@@ -39,6 +42,8 @@ public class GardenService {
                         player.getId()
                 );
 
+        assignMissingSlots(garden, player.getGardenCapacity());
+
         for (GardenPlant plant : garden) {
             loadFlower(plant);
         }
@@ -47,21 +52,28 @@ public class GardenService {
     }
 
     public GardenPlant plantFlower(
-            String username, int flowerId) {
+            String username, int flowerId, Integer slotIndex) {
 
         Player player = playerService.getPlayer(username);
 
-        long plantCount =
-                gardenPlantRepository.countByPlayer_Id(
-                        player.getId()
-                );
+        List<GardenPlant> garden = gardenPlantRepository.findAllByPlayer_Id(player.getId());
+        long plantCount = garden.size();
+        int openSlots = Math.min(player.getGardenCapacity(), Player.MAX_GARDEN_CAPACITY);
 
-        if (plantCount >= player.getGardenCapacity()) {
+        if (plantCount >= openSlots) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Garden is full"
             );
+        }
+
+        Set<Integer> occupied = assignMissingSlots(garden, player.getGardenCapacity());
+        if (slotIndex == null) {
+            slotIndex = firstFreeSlot(occupied, openSlots);
+        }
+        if (slotIndex < 1 || slotIndex > openSlots || occupied.contains(slotIndex)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or occupied slot");
         }
 
         Flower flower = flowerService.getFlowerById(flowerId);
@@ -70,6 +82,7 @@ public class GardenService {
 
         GardenPlant plant = new GardenPlant(player, flower);
 
+        plant.setSlotIndex(slotIndex);
         return gardenPlantRepository.save(plant);
     }
 
@@ -122,6 +135,35 @@ public class GardenService {
         gardenPlantRepository.delete(plant);
 
         return plant;
+    }
+
+    // Existing plants are assigned a stable slot without deleting saved data.
+    private Set<Integer> assignMissingSlots(List<GardenPlant> garden, int capacity) {
+        Set<Integer> occupied = new HashSet<>();
+        garden.sort(Comparator.comparingInt(GardenPlant::getId));
+        for (GardenPlant plant : garden) {
+            if (plant.getSlotIndex() != null) {
+                occupied.add(plant.getSlotIndex());
+            }
+        }
+        for (GardenPlant plant : garden) {
+            if (plant.getSlotIndex() == null) {
+                int slot = firstFreeSlot(occupied, capacity);
+                if (slot == -1) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "No slot available for saved plant");
+                }
+                plant.setSlotIndex(slot);
+                occupied.add(slot);
+            }
+        }
+        return occupied;
+    }
+
+    private int firstFreeSlot(Set<Integer> occupied, int capacity) {
+        for (int i = 1; i <= capacity; i++) {
+            if (!occupied.contains(i)) return i;
+        }
+        return -1;
     }
 
     private void loadFlower(GardenPlant plant) {

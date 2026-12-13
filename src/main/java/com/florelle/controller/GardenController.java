@@ -29,10 +29,11 @@ public class GardenController {
     @PostMapping("/plant/{flowerId}")
     public GardenPlant plantFlower(
             @PathVariable("flowerId") int flowerId,
+            @RequestParam(value = "slotIndex", required = false) Integer slotIndex,
             Principal principal) {
 
         return gardenService.plantFlower(
-                principal.getName(), flowerId
+                principal.getName(), flowerId, slotIndex
         );
     }
 

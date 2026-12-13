@@ -21,6 +21,9 @@ public class GardenPlant {
     @Column(nullable = false)
     private int flowerId;
 
+    // Nullable so existing plants can be assigned a slot on first load.
+    private Integer slotIndex;
+
     @Transient
     private Flower flower;
 
@@ -33,6 +36,14 @@ public class GardenPlant {
         this.player = player;
         this.flower = flower;
         this.flowerId = flower.getId();
+    }
+
+    public Integer getSlotIndex() {
+        return slotIndex;
+    }
+
+    public void setSlotIndex(int slotIndex) {
+        this.slotIndex = slotIndex;
     }
 
     public int getId() {

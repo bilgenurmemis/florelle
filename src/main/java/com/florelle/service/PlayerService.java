@@ -135,6 +135,12 @@ public class PlayerService {
 
         Player player = getPlayer(username);
 
+        if (player.getGardenCapacity() >= Player.MAX_GARDEN_CAPACITY) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Garden is at maximum capacity"
+            );
+        }
+
         int cost = player.getGardenUpgradeCost();
 
         if (!player.spendCoins(cost)) {
