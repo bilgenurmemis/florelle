@@ -220,7 +220,7 @@ function drawBud(flower) {
            <path d="M${BASE_X - 7} ${top - 3} L${BASE_X} ${top + 4} L${BASE_X + 7} ${top - 3}" fill="${LEAF}"/>`;
 }
 
-function drawBloom(flower) {
+function drawBloom(flower, headScale) {
     const tall = flower.shape === 'spike' || flower.shape === 'bell';
     const height = tall ? 72 : 66;
     const headY = BASE_Y - height - (flower.shape === 'spike' ? 14 : 4);
@@ -228,19 +228,19 @@ function drawBloom(flower) {
     return stem(height)
         + leaf(BASE_X + 2, BASE_Y - 20, -20, 1.2)
         + leaf(BASE_X + 1, BASE_Y - 38, 200, 1.1)
-        + `<g transform="translate(${BASE_X} ${headY}) scale(1.3) translate(${-BASE_X} ${-headY})">`
+        + `<g transform="translate(${BASE_X} ${headY}) scale(${headScale}) translate(${-BASE_X} ${-headY})">`
         + drawHead(BASE_X, headY, flower)
         + '</g>';
 }
 
 // Returns a complete <svg> element for a plant.
 // stage is one of SEED, SPROUT, BUD, BLOOM (same names as the Java enum).
-function drawPlant(flower, stage, thirsty = false) {
+function drawPlant(flower, stage, thirsty = false, headScale = 1.3) {
     let body;
     if (stage === 'SEED') body = drawSeed(flower);
     else if (stage === 'SPROUT') body = drawSprout();
     else if (stage === 'BUD') body = drawBud(flower);
-    else body = drawBloom(flower);
+    else body = drawBloom(flower, headScale);
 
     // A thirsty plant leans over a little
     const droop = thirsty && stage !== 'SEED' ? `transform="rotate(10 ${BASE_X} ${BASE_Y})"` : '';

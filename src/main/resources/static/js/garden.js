@@ -97,7 +97,7 @@ function renderPlots() {
             // Only the next locked pair can be bought
             const isNext = slot <= player.gardenCapacity + 2;
             plot.innerHTML = isNext
-                ? `<span class="sign"><svg viewBox="0 0 40 40"><use href="#icon-lock"/></svg>${player.gardenUpgradeCost}</span>`
+                ? `<span class="sign">${iconImg('lock')}${player.gardenUpgradeCost}</span>`
                 : '';
             plot.title = isNext ? 'Expand your garden' : 'Locked';
             plot.disabled = !isNext;
@@ -105,7 +105,7 @@ function renderPlots() {
             plot.innerHTML = '<span class="soil"></span>';
             const plant = plantInSlot(slot);
             if (plant) {
-                plot.innerHTML += drawPlant(plant.flower, plant.stage, plant.thirsty);
+                plot.innerHTML += pixelPlant(plant.flower, plant.stage, plant.thirsty);
                 plot.innerHTML += '<span class="status"></span>';
                 plot.classList.toggle('ready', plant.readyToHarvest);
                 plot.classList.toggle('thirsty', plant.thirsty);
@@ -131,11 +131,11 @@ function updateTimers() {
 
         if (plant.readyToHarvest) {
             status.className = 'status bubble ready-bubble';
-            status.textContent = '✿';
+            status.innerHTML = pixelIcon(plant.flower);
             plot.title = plant.flower.name + ' is ready! Click to harvest.';
         } else if (plant.thirsty) {
             status.className = 'status bubble';
-            status.innerHTML = '<svg viewBox="0 0 40 40"><use href="#icon-drop"/></svg>';
+            status.innerHTML = iconImg('drop');
             plot.title = plant.flower.name + ' is thirsty';
         } else {
             const left = secondsLeft(plant);
@@ -169,7 +169,7 @@ function renderSeedTray() {
     }
     tray.innerHTML = owned.map(f => `
         <button class="packet ${f.id === selectedSeed ? 'selected' : ''}" data-seed="${f.id}" title="${f.name}">
-            ${drawFlowerIcon(f)}
+            ${pixelIcon(f)}
             <span class="packet-count">${player.seeds[f.id]}</span>
         </button>`).join('');
 }
@@ -292,7 +292,7 @@ function floatText(slot, text) {
 }
 
 function popFlower(slot, flower) {
-    addEffect('pop', slot, drawFlowerIcon(flower));
+    addEffect('pop', slot, pixelIcon(flower));
 }
 
 let noteTimer;
@@ -370,7 +370,7 @@ function renderModal() {
             const tooExpensive = player.coins < f.seedPrice;
             return `
             <article class="card packet-card rarity-${f.rarity.toLowerCase()} ${locked ? 'is-locked' : ''}">
-                ${drawFlowerIcon(f)}
+                ${pixelIcon(f)}
                 <h3>${f.name}</h3>
                 <small>${formatTime(f.growthTime)} to grow · sells for ${f.sellPrice}</small>
                 <button data-buy="${f.id}" ${locked || tooExpensive ? 'disabled' : ''}>
@@ -386,7 +386,7 @@ function renderModal() {
         $('modalHint').textContent = 'Sell your flowers at the market for coins.';
         cards = flowers.filter(f => player.harvestedFlowers[f.id] > 0).map(f => `
             <article class="card">
-                ${drawFlowerIcon(f)}
+                ${pixelIcon(f)}
                 <h3>${f.name} × ${player.harvestedFlowers[f.id]}</h3>
                 <button data-sell="${f.id}">Sell for ${f.sellPrice}</button>
             </article>`).join('')
@@ -400,7 +400,7 @@ function renderModal() {
             const found = discovered.includes(f.id);
             return `
             <article class="card album-card ${found ? '' : 'unknown'} rarity-${f.rarity.toLowerCase()}">
-                ${drawFlowerIcon(f)}
+                ${pixelIcon(f)}
                 <h3>${found ? f.name : '???'}</h3>
                 <small>${found ? f.description : 'Harvest it to learn more.'}</small>
                 <span class="rarity">${f.rarity.toLowerCase()}</span>
@@ -462,6 +462,7 @@ $('logout').onclick = async () => {
 (async () => {
     try {
         flowers = await api('/api/flowers');
+        await Promise.all([preparePixelArt(flowers), prepareIcons()]);
         await loadGame();
         note('Welcome back, ' + player.username + '!');
         setInterval(updateTimers, 1000);
