@@ -24,7 +24,7 @@ expand your garden and unlock rarer ones.
 | Backend   | Java 21, Spring Boot, Spring Data JPA        |
 | Security  | Spring Security (form login, CSRF)           |
 | Database  | MySQL 8 (H2 in MySQL mode for tests)         |
-| Frontend  | Plain HTML, CSS and JavaScript, SVG drawings |
+| Frontend  | Plain HTML, CSS and JavaScript, pixel art made from SVG |
 | Tests     | JUnit 5, Spring Boot Test                    |
 
 No frontend framework or build step: the files in `src/main/resources/static`
@@ -46,9 +46,20 @@ src/main/resources
     ├── index.html     Title screen (log in / sign up)
     ├── garden.html    The game screen
     ├── css/           base.css, title.css, garden.css
-    ├── js/            api.js (fetch helper), art.js (flower drawings), garden.js (game logic)
-    └── images/        backyard.svg and cursors
+    ├── js/            api.js (fetch helper), art.js (flower drawings),
+    │                  pixel.js (turns the drawings into pixel art), garden.js (game logic)
+    └── images/        backyard.svg, its pixel version and cursors
 ```
+
+## How the art works
+
+There are no image files for the flowers. `art.js` draws every flower as SVG
+from three columns in the `flowers` table (`shape`, `petal_color`,
+`center_color`), and `pixel.js` draws that SVG onto a tiny canvas, removes the
+soft edges and adds an outline, which turns it into pixel art. Adding a new
+flower only needs a new row in `data.sql`.
+
+Font: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License).
 
 ## Running it locally
 

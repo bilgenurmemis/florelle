@@ -1,15 +1,18 @@
 /* base.css
    Colors, font and buttons shared by the title screen and the garden. */
 
+/* Pixelify Sans, SIL Open Font License */
 @font-face {
-    font-family: 'Patrick Hand';
-    src: url('/fonts/patrick-hand-latin.woff2') format('woff2');
+    font-family: 'Pixelify Sans';
+    font-weight: 400 700;
+    src: url('/fonts/pixelify-sans-latin.woff2') format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
 }
 
 @font-face {
-    font-family: 'Patrick Hand';
-    src: url('/fonts/patrick-hand-latin-ext.woff2') format('woff2');
+    font-family: 'Pixelify Sans';
+    font-weight: 400 700;
+    src: url('/fonts/pixelify-sans-latin-ext.woff2') format('woff2');
     unicode-range: U+0100-024F, U+1E00-1EFF;
 }
 
@@ -38,8 +41,8 @@ html, body {
 }
 
 body {
-    font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
-    font-size: 20px;
+    font-family: 'Pixelify Sans', monospace;
+    font-size: 18px;
     color: var(--ink);
     background: #6f9a4c;
     overflow: hidden;
@@ -57,7 +60,7 @@ button {
     background: var(--leaf);
     color: var(--paper);
     border: 3px solid var(--ink);
-    border-radius: 14px;
+    border-radius: 4px;
     padding: 4px 14px;
     box-shadow: 0 4px 0 var(--ink);
     transition: transform .08s;
@@ -87,7 +90,7 @@ button:focus-visible, input:focus-visible {
 .board {
     background: var(--paper);
     border: 3px solid var(--ink);
-    border-radius: 18px;
+    border-radius: 4px;
     box-shadow: 0 0 0 8px var(--wood), 0 0 0 11px var(--ink), 0 14px 0 6px rgba(74, 52, 38, .35);
 }
 
@@ -101,7 +104,6 @@ button:focus-visible, input:focus-visible {
     color: var(--paper);
     background: var(--berry);
     border: 3px solid var(--ink);
-    border-radius: 10px;
+    border-radius: 4px;
     box-shadow: 0 4px 0 var(--ink);
-    transform: rotate(-2deg);
 }
